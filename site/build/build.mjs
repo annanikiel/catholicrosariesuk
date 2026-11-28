@@ -8,7 +8,7 @@
 import { readFile, writeFile, cp, rm, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { ctx, esc, md, href, sections, privacyBody, linkActionBody, notFoundBody } from './render.mjs';
+import { ctx, esc, md, href, sections, privacyBody, linkActionBody, notFoundBody, thankYouBody } from './render.mjs';
 import { buildMap } from './map.mjs';
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -193,6 +193,7 @@ async function build() {
   const confirm = await readJson('newsletter-confirm.json');
   const unsubscribe = await readJson('unsubscribe.json');
   const notFound = await readJson('not-found.json');
+  const thankYou = await readJson('thank-you.json');
   ctx.site = site;
   ctx.reviews = await readJson('reviews.json');
   ctx.map = await buildMap(await readJson('orders-map.json'), home.map?.origin, home.map?.startView);
@@ -226,6 +227,11 @@ async function build() {
   pages['unsubscribe.html'] = attempt('unsubscribe.json', () =>
     layout(site, { title: unsubscribe.meta.title, body: linkActionBody(unsubscribe), main: 'page', noindex: true }),
   );
+  // Lives in its own folder so the address is short: catholicrosaries.uk/thankyou
+  const tyPath = String(thankYou.path || 'thankyou').replace(/[^a-z0-9-]/gi, '') || 'thankyou';
+  pages[`${tyPath}/index.html`] = attempt('thank-you.json', () =>
+    layout(site, { title: thankYou.meta.title, body: thankYouBody(thankYou, home.newsletter), main: 'page', noindex: true, base: basePath + '/' }),
+  );
   pages['404.html'] = attempt('not-found.json', () =>
     layout(site, { title: notFound.meta.title, body: notFoundBody(notFound), main: 'page', noindex: true, base: basePath + '/' }),
   );
@@ -233,7 +239,10 @@ async function build() {
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
   await cp(path.join(siteDir, 'static'), outDir, { recursive: true });
-  for (const [name, html] of Object.entries(pages)) await writeFile(path.join(outDir, name), html);
+  for (const [name, html] of Object.entries(pages)) {
+    await mkdir(path.dirname(path.join(outDir, name)), { recursive: true });
+    await writeFile(path.join(outDir, name), html);
+  }
   // Detailed map outlines, fetched by the page only when the map is zoomed in.
   await writeFile(path.join(outDir, 'map-detail.json'), JSON.stringify(ctx.map.detailShapes.map((s) => [s.d, s.visited ? 1 : 0])));
   console.log(`Built ${Object.keys(pages).length} pages into ${path.relative(process.cwd(), outDir) || outDir}`);

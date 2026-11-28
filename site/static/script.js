@@ -395,3 +395,15 @@ document.querySelectorAll('[data-map]').forEach(function (wrap) {
     });
   });
 })();
+
+// "Copy code" buttons (thank-you page).
+document.querySelectorAll('[data-copy]').forEach(function (btn) {
+  var label = btn.textContent;
+  btn.addEventListener('click', function () {
+    var el = document.querySelector(btn.getAttribute('data-copy'));
+    var text = el ? el.textContent.trim() : '';
+    function done() { btn.textContent = btn.getAttribute('data-copied') || 'Copied'; setTimeout(function () { btn.textContent = label; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+    else { var r = document.createRange(); r.selectNodeContents(el); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); try { document.execCommand('copy'); done(); } catch (e) {} }
+  });
+});

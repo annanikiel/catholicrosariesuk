@@ -336,3 +336,29 @@ export function notFoundBody(c) {
   <p>${md(c.text)}</p>
   ${c.button ? `<div class="btn-row">${button(c.button)}</div>` : ''}`;
 }
+
+// Thank-you page for order inserts (content/thank-you.json). Not linked from anywhere on the site.
+export function thankYouBody(c, newsletter) {
+  const d = c.discount;
+  return `
+  <p class="eyebrow">${md(c.eyebrow)}</p>
+  <h1>${md(c.heading)}</h1>
+  ${(c.paragraphs || []).map((p) => para(p)).join('\n  ')}
+  ${d ? `
+  <div class="discount">
+    <h2>${md(d.heading)}</h2>
+    <div class="discount-code">
+      <span class="code" id="discount-code">${esc(d.code)}</span>
+      <button type="button" class="btn btn-blush btn-sm" data-copy="#discount-code" data-copied="${esc(d.copied || 'Copied')}">${md(d.copy || 'Copy code')}</button>
+    </div>
+    ${d.text ? para(d.text) : ''}
+    ${d.button ? `<div class="btn-row">${button(d.button)}</div>` : ''}
+  </div>` : ''}
+  ${c.review ? `
+  <div class="thanks-review">
+    ${para(c.review.text)}
+    ${c.review.button ? `<div class="btn-row">${button(c.review.button, 'blush')}</div>` : ''}
+  </div>` : ''}
+  ${c.signoff?.length ? `<p class="signoff">${c.signoff.map(md).join('<br>')}</p>` : ''}
+  ${c.showNewsletter && newsletter ? sections.newsletter(newsletter) : ''}`;
+}
