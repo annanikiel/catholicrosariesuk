@@ -50,7 +50,7 @@ jobs:
             printf 'window.CRUK_CONFIG = {\n  apiBaseUrl: "%s"\n};\n' "${API_BASE_URL%/}" > _site/config.js
             echo "Using API at ${API_BASE_URL%/}"
           else
-            echo "API_BASE_URL not set; using site/static/config.js as committed."
+            echo "::warning title=Forms not connected::The API_BASE_URL repository variable isn't set, so the contact and newsletter forms can't send. Add it under Settings > Secrets and variables > Actions > Variables (not Secrets), then run this workflow again."
           fi
 
       - uses: actions/upload-pages-artifact@v5
