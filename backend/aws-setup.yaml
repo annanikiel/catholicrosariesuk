@@ -155,6 +155,11 @@ Resources:
                 Effect: Allow
                 Action: ses:*
                 Resource: !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+              # The newsletter workflow may send through another region's SES account (e.g. Ireland).
+              - Sid: SesSendAnyRegion
+                Effect: Allow
+                Action: ses:SendEmail
+                Resource: !Sub arn:${AWS::Partition}:ses:*:${AWS::AccountId}:identity/*
               - Sid: SesRead
                 Effect: Allow
                 Action: [ses:ListEmailIdentities, ses:GetAccount]

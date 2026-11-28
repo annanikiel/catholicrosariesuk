@@ -26,16 +26,24 @@ Parameters:
     Type: String
     Default: catholicrosaries.uk
     Description: Domain you send email from.
+  SesRegion:
+    Type: String
+    Default: eu-west-1
+    Description: >
+      AWS region whose SES account sends the emails (where the domain is verified and has
+      production access). It can differ from the region the backend runs in.
   CreateSesIdentity:
     Type: String
     AllowedValues: ['true', 'false']
-    Default: 'true'
+    Default: 'false'
     Description: >
-      Create the SES domain identity (with DKIM) in this stack. Set to false if you
-      have already verified the domain in SES yourself.
+      Create the SES domain identity (with DKIM) in this stack. Only used when SesRegion is
+      this stack's own region; leave false if you verified the domain in SES yourself.
 
 Conditions:
-  ShouldCreateSesIdentity: !Equals [!Ref CreateSesIdentity, 'true']
+  ShouldCreateSesIdentity: !And
+    - !Equals [!Ref CreateSesIdentity, 'true']
+    - !Equals [!Ref SesRegion, !Ref AWS::Region]
 
 Globals:
   Function:
@@ -50,6 +58,7 @@ Globals:
         FROM_ADDRESS: !Ref FromAddress
         OWNER_EMAIL: !Ref OwnerEmail
         SITE_URL: !Ref SiteUrl
+        SES_REGION: !Ref SesRegion
         NODE_OPTIONS: --enable-source-maps
 
 Resources:
@@ -106,7 +115,7 @@ Resources:
             - Effect: Allow
               Action: ses:SendEmail
               Resource:
-                - !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+                - !Sub arn:${AWS::Partition}:ses:${SesRegion}:${AWS::AccountId}:identity/*
       Events:
         Post:
           Type: HttpApi
@@ -128,7 +137,7 @@ Resources:
             - Effect: Allow
               Action: ses:SendEmail
               Resource:
-                - !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+                - !Sub arn:${AWS::Partition}:ses:${SesRegion}:${AWS::AccountId}:identity/*
       Events:
         Post:
           Type: HttpApi
@@ -204,6 +213,9 @@ Outputs:
     Value: !Ref SubscribersTable
   FromAddress:
     Value: !Ref FromAddress
+  SesRegion:
+    Description: Region whose SES account sends the emails
+    Value: !Ref SesRegion
   SiteUrl:
     Value: !Ref SiteUrl
   DkimRecord1:

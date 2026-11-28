@@ -6,6 +6,7 @@ name: Deploy AWS backend
 #   secret   OWNER_EMAIL      where contact form messages go
 #   variable FROM_ADDRESS     optional, e.g. Catholic Rosaries UK <hello@catholicrosaries.uk>
 #   variable ALLOWED_ORIGINS  optional, websites allowed to use the API (comma-separated)
+#   variable SES_REGION       optional, region whose SES account sends the emails (default eu-west-1, Ireland)
 #   variable SITE_URL         optional, the site address used in email links. Defaults to the
 #                             GitHub Pages address; set to https://catholicrosaries.uk once the domain is live.
 on:
@@ -59,6 +60,7 @@ jobs:
         env:
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           FROM_ADDRESS: ${{ vars.FROM_ADDRESS || 'Catholic Rosaries UK <hello@catholicrosaries.uk>' }}
+          SES_REGION: ${{ vars.SES_REGION || 'eu-west-1' }}
           SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
           ALLOWED_ORIGINS: ${{ vars.ALLOWED_ORIGINS || format('https://catholicrosaries.uk,https://www.catholicrosaries.uk,https://{0}.github.io', github.repository_owner) }}
         run: |
@@ -79,6 +81,8 @@ jobs:
             --parameter-overrides \
               "OwnerEmail=$OWNER_EMAIL" \
               "SiteUrl=$SITE_URL" \
+              "SesRegion=$SES_REGION" \
+              "CreateSesIdentity=false" \
               "FromAddress=$FROM_ADDRESS" \
               "AllowedOrigins=$ALLOWED_ORIGINS"
 
