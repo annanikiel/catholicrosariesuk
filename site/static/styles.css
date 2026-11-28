@@ -246,3 +246,15 @@ input:focus, textarea:focus { outline: 3px solid var(--rose); outline-offset: 1p
 .cookie-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 480px) { .cookie-banner { left: 12px; right: 12px; bottom: 12px; max-width: none; } }
 .link-button { background: none; border: none; padding: 0; font: inherit; color: var(--rose-light); text-decoration: underline; cursor: pointer; }
+
+/* Thank-you page */
+.discount { margin-top: 36px; background: var(--blush); border-radius: 24px; padding: 28px; }
+.discount h2 { font-size: 26px; margin: 0 0 16px; }
+.discount-code { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.discount-code .code { font-family: var(--sans); font-weight: 700; font-size: 24px; letter-spacing: 0.08em; color: var(--ink); background: var(--surface); border: 2px dashed var(--photo-border); border-radius: 14px; padding: 10px 18px; }
+.discount .btn-blush { background: var(--surface); }
+.discount .btn-row { margin-top: 20px; }
+.thanks-review { margin-top: 32px; }
+.signoff { margin-top: 32px; font-family: var(--serif); font-size: 20px; color: var(--ink); }
+.page .newsletter-wrap { padding: 48px 0 0; }
+.page .newsletter { padding: 28px; }

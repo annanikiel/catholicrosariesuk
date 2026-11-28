@@ -178,6 +178,14 @@ Each file has a `subject`, an optional `heading`, `paragraphs`, an optional `but
 
 Edit them on GitHub like the website text. When the change reaches `main`, the **Deploy AWS backend** workflow runs by itself: it checks the files and puts them live within a few minutes. If a file has a JSON mistake, the tests fail and the emails stay as they were.
 
+## Thank-you page for order inserts
+
+`https://catholicrosaries.uk/thankyou` is a private page for the cards you put in orders. Nothing on the website links to it, and search engines are asked not to list it. It has a thank-you message, the discount code with a **Copy code** button, a link for leaving an Etsy review, and the newsletter sign-up.
+
+- **Wording and code:** `site/content/thank-you.json`. Change `"code"` when you change the discount on Etsy. The address comes from `"path"`. If you change it, make a new QR code.
+- **QR code for printing:** `print/thankyou-qr.svg` (scales to any size, best for print) and `print/thankyou-qr.png` (1640×1640). Print it at least 2 cm wide and keep the white margin around it.
+- Anyone with the link can see the code, so use a code you're happy for buyers to share.
+
 ## Google Analytics
 
 Analytics is off until you add your Measurement ID, and even then it only runs for visitors who agree:
