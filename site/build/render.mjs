@@ -4,7 +4,7 @@ export const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Rendering context: set once per page by build.mjs.
-export const ctx = { site: null, isHome: false, reviews: null, map: null };
+export const ctx = { site: null, isHome: false, reviews: null, map: null, asset: (f) => f };
 
 // Link targets in the JSON can be:
 //   "{etsy}"        the Etsy shop link from site.json
@@ -47,7 +47,7 @@ function variants(group, list, renderOne) {
 
 const photoBox = (cls, item, placeholder) =>
   item.photo
-    ? `<div class="${cls} has-img"><img src="${esc(item.photo)}" alt="${esc(item.photoAlt || '')}" loading="lazy"></div>`
+    ? `<div class="${cls} has-img"><img src="${esc(ctx.asset(item.photo))}" alt="${esc(item.photoAlt || '')}" loading="lazy"></div>`
     : `<div class="${cls}">${md(placeholder)}</div>`;
 
 const dot = (color) => `<span class="dot" style="background:${esc(color)}" aria-hidden="true"></span>`;
@@ -77,7 +77,7 @@ export const sections = {
     <div class="split-head">
       <p class="eyebrow">${md(s.eyebrow)}</p>
       ${variants('mission', s.variants, (v) => `<h2>${md(v.heading)}</h2>`)}
-      ${s.photo ? `<img class="mission-photo" src="${esc(s.photo)}" alt="${esc(s.photoAlt || '')}" loading="lazy">` : ''}
+      ${s.photo ? `<img class="mission-photo" src="${esc(ctx.asset(s.photo))}" alt="${esc(s.photoAlt || '')}" loading="lazy">` : ''}
     </div>
     <div class="split-body">
       ${variants('mission', s.variants, (v) => (v.intro || []).map((p) => para(p)).join('\n'))}

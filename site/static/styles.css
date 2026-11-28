@@ -112,9 +112,10 @@ p { margin: 0; }
 .sizes p { flex: 1 1 260px; display: flex; align-items: center; gap: 14px; font-size: 16px; }
 .size-dot { flex: 0 0 auto; border-radius: 50%; background: var(--ink); }
 
-.medal { padding: 28px; gap: 16px; }
-.medal-photo { width: 132px; aspect-ratio: 1 / 1; border-radius: 50%; background: var(--photo-bg); border: 1.5px dashed var(--photo-border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; overflow: hidden; }
-.medal-photo img { width: 100%; height: 100%; object-fit: cover; }
+.medal { padding: 16px 16px 28px; gap: 14px; }
+.medal h3, .medal p { margin: 0 10px; }
+.medal-photo { width: 100%; aspect-ratio: 1 / 1; border-radius: 18px; background: var(--photo-bg); border: 1.5px dashed var(--photo-border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; overflow: hidden; }
+.medal-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
 
 /* Newsletter */
 .newsletter { background: var(--blush); border-radius: 36px; padding: clamp(28px, 5vw, 52px); display: flex; flex-wrap: wrap; align-items: center; gap: 24px 56px; }

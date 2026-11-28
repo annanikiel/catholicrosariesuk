@@ -48,7 +48,9 @@ main > section + section { border-top: 1px solid var(--border); }
 .card { background: transparent; border: none; border-radius: 0; padding: 0; }
 .product { padding: 0; }
 .product h3, .product p { margin-left: 0; margin-right: 0; }
-.photo, .photo img { border-radius: 6px; }
+.photo, .photo img, .medal-photo, .medal-photo img { border-radius: 6px; }
+.medal { padding: 22px 0 0; }
+.medal h3, .medal p { margin-left: 0; margin-right: 0; }
 .photo { border-style: solid; border-width: 1px; }
 .stone, .medal { padding-top: 22px; border-top: 1px solid var(--border); border-radius: 0; }
 .steps { padding: 28px; border: 1px solid var(--border); border-radius: 12px; }
