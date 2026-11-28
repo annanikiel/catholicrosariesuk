@@ -80,19 +80,26 @@ document.querySelectorAll('.js-api-form').forEach(function (form) {
   var bad = document.getElementById('bad');
   var errorEl = box.querySelector('.form-error');
   var button = box.querySelector('button');
-  if (!e || !t) { box.hidden = true; bad.hidden = false; return; }
-  button.addEventListener('click', function () {
+  var working = document.getElementById('working');
+  function show(el) { [box, working, done, bad].forEach(function (x) { if (x) x.hidden = x !== el; }); }
+  if (!e || !t) { show(bad); return; }
+  function go() {
     errorEl.hidden = true;
     button.disabled = true;
     apiPost(button.dataset.endpoint, { e: e, t: t }).then(function () {
-      box.hidden = true; done.hidden = false; done.focus();
+      show(done); done.focus();
     }).catch(function (err) {
       button.disabled = false;
-      if (err.status === 400 || err.status === 404) { box.hidden = true; bad.hidden = false; return; }
+      if (err.status === 400 || err.status === 404) { show(bad); return; }
+      // Couldn't reach the server: show the button so they can try again.
+      show(box);
       errorEl.textContent = TEXT.linkError || 'Sorry, something went wrong. Please try again in a moment.';
       errorEl.hidden = false;
     });
-  });
+  }
+  button.addEventListener('click', go);
+  // The confirm page does its job as soon as it opens; the unsubscribe page waits for the button.
+  if (box.hasAttribute('data-auto')) go();
 })();
 
 // World map: zoom with the buttons, a double-click or a pinch (Ctrl/⌘ + scroll on a computer),

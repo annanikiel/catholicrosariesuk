@@ -304,12 +304,20 @@ export function privacyBody(c) {
 export function linkActionBody(c) {
   return `
   <p class="eyebrow">${md(c.eyebrow)}</p>
-  <div id="action" data-link-action>
+  ${c.auto ? `<div id="working" hidden aria-live="polite">
+    <h1>${md(c.working?.heading || 'One *moment*…')}</h1>
+    ${c.working?.text ? `<p>${md(c.working.text)}</p>` : ''}
+  </div>` : ''}
+  <div id="action" data-link-action${c.auto ? ' data-auto' : ''}>
     <h1>${md(c.action.heading)}</h1>
     <p>${md(c.action.text)}</p>
     <p class="form-error" role="alert" hidden></p>
     <div class="btn-row"><button type="button" class="btn btn-dark" data-endpoint="${esc(c.endpoint)}">${md(c.action.button)}</button></div>
   </div>
+  ${c.auto ? `<script>
+    // Confirming happens straight away (script.js); show "one moment" instead of the button meanwhile.
+    document.getElementById('action').hidden = true; document.getElementById('working').hidden = false;
+  </script>` : ''}
   <div id="done" hidden tabindex="-1">
     <h1>${md(c.done.heading)}</h1>
     <p>${md(c.done.text)}</p>

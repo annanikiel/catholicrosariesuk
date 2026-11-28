@@ -66,7 +66,7 @@ function buildEmail({ subject, htmlBody, textBody, siteUrl, apiUrl, email, token
   const oneClick = `${apiUrl}/unsubscribe?e=${encodeEmail(email)}&t=${encodeURIComponent(token)}`;
   const footerHtml = `
 <hr style="border:none;border-top:1px solid #F0E3DE;margin:32px 0 16px;">
-<p style="margin:0;font-size:13px;color:#5A3A44;">You're receiving this because you signed up at <a href="${escapeHtml(siteUrl)}" style="color:#A8324E;">CatholicRosaries.uk</a>.
+<p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:13px;color:#5A3A44;">You're receiving this because you signed up at <a href="${escapeHtml(siteUrl)}" style="color:#A8324E;">CatholicRosaries.uk</a>.
 <a href="${escapeHtml(pageUrl)}" style="color:#A8324E;">Unsubscribe</a>.</p>`;
   return {
     to: email,
