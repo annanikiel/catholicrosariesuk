@@ -113,7 +113,7 @@ p { margin: 0; }
 .size-dot { flex: 0 0 auto; border-radius: 50%; background: var(--ink); }
 
 .medal { padding: 28px; gap: 16px; }
-.medal-photo { width: 96px; aspect-ratio: 1 / 1; border-radius: 50%; background: var(--photo-bg); border: 1.5px dashed var(--photo-border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; overflow: hidden; }
+.medal-photo { width: 132px; aspect-ratio: 1 / 1; border-radius: 50%; background: var(--photo-bg); border: 1.5px dashed var(--photo-border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; overflow: hidden; }
 .medal-photo img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Newsletter */

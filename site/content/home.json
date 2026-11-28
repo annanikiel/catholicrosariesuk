@@ -94,7 +94,7 @@
         "dot": "#E8788A",
         "text": "A few beads and a medal on a key ring, for your keys or the handle of a bag.",
         "photo": "images/keyring.webp",
-        "photoAlt": "Keychain with three blue-green stone beads and a Divine Mercy medal",
+        "photoAlt": "Close-up of a keychain: a silver key ring, three blue-green and brown stone beads, and a Divine Mercy medal",
         "placeholder": "Photo: rosary keychain"
       }
     ]
@@ -170,20 +170,20 @@
       {
         "title": "The Miraculous Medal",
         "text": "Made to the design Our Lady gave St Catherine Labouré in 1830, with the prayer “O Mary, conceived without sin, pray for us who have recourse to thee.”",
-        "photo": null,
-        "photoAlt": ""
+        "photo": "images/medal-miraculous.webp",
+        "photoAlt": "Miraculous Medal centre piece: Our Lady with arms outstretched, framed by an oval inscription and a scalloped border with flowers"
       },
       {
         "title": "St Michael the Archangel",
         "text": "Protector in spiritual battle, and patron of police, soldiers and the sick. A lovely gift of protection.",
-        "photo": null,
-        "photoAlt": ""
+        "photo": "images/medal-st-michael.webp",
+        "photoAlt": "St Michael the Archangel centre piece: the winged archangel with sword and shield, standing over the dragon"
       },
       {
         "title": "The Holy Face",
         "text": "Shows the Face of Jesus as on Veronica’s veil, with the prayer “Let the light of your face shine upon us, O Lord.” A devotion of love and reparation to Christ.",
-        "photo": null,
-        "photoAlt": ""
+        "photo": "images/medal-holy-face.webp",
+        "photoAlt": "Holy Face centre piece: the Face of Jesus with closed eyes, inscribed “Illumina Domine vultum tuum super nos”"
       }
     ]
   },
