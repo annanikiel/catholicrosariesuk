@@ -112,7 +112,9 @@ function layout(site, { title, description, body, main = '', noindex = false, pa
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${base ? `<base href="${esc(base)}">\n` : ''}<title>${esc(title)}</title>
-${description ? `<meta name="description" content="${esc(description)}">\n` : ''}${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="icon" href="images/favicon.png">
+${description ? `<meta name="description" content="${esc(description)}">\n` : ''}${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 ${noindex ? '' : `<link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.siteName)}">
@@ -193,7 +195,7 @@ async function build() {
   const notFound = await readJson('not-found.json');
   ctx.site = site;
   ctx.reviews = await readJson('reviews.json');
-  ctx.map = await buildMap(await readJson('orders-map.json'), home.map?.origin);
+  ctx.map = await buildMap(await readJson('orders-map.json'), home.map?.origin, home.map?.startView);
   for (const w of ctx.map.warnings) {
     console.warn(`! ${w}`);
     if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Map place skipped::${w}`);

@@ -119,7 +119,21 @@ function resolve(g, entry, index) {
   return { city: entry.city.trim(), country, cc, lat: best.lat, lng: best.lng };
 }
 
-export async function buildMap(data, originEntry) {
+// The map's starting view, from home.json "startView": { west, east, south, north } in degrees.
+function startBox(g, v) {
+  if (!v) return null;
+  const pts = [];
+  for (let i = 0; i <= 20; i++) {
+    const lng = v.west + ((v.east - v.west) * i) / 20, lat = v.south + ((v.north - v.south) * i) / 20;
+    pts.push([lng, v.south], [lng, v.north], [v.west, lat], [v.east, lat]);
+  }
+  const xy = pts.map((p) => g.projection(p));
+  const xs = xy.map((p) => p[0]), ys = xy.map((p) => p[1]);
+  const r = (n) => Math.round(n * 10) / 10;
+  return { x: r(Math.min(...xs)), y: r(Math.min(...ys)), w: r(Math.max(...xs) - Math.min(...xs)), h: r(Math.max(...ys) - Math.min(...ys)) };
+}
+
+export async function buildMap(data, originEntry, startView) {
   const g = await loadGeo();
   const warnings = [];
   let origin = null;
@@ -145,6 +159,7 @@ export async function buildMap(data, originEntry) {
     detailShapes: g.detailShapes.map((s) => ({ d: s.d, visited: visited.has(s.code) })),
     places,
     origin,
+    start: startBox(g, startView),
     countries: [...new Set(places.map((p) => p.country))],
     warnings,
   };
