@@ -5,12 +5,12 @@
   "heading": "Thank you for your *order*",
   "paragraphs": [
     "I hope your rosary has arrived safely and that it becomes a faithful companion in prayer, in the quiet moments and the busy ones.",
-    "Each one is made by hand, link by link, and it means a great deal to me that one is now with you."
+    "Each one is made by hand and it means a great deal to me that one is now with you."
   ],
   "discount": {
     "heading": "A small thank-you for next time",
-    "code": "[YOUR-CODE]",
-    "text": "[What the code gives, e.g. 10% off your next order.] Enter it at checkout on Etsy.",
+    "code": "THANKYOU10",
+    "text": "It gives 10% off your next purchase above £20. Enter it at checkout on Etsy.",
     "copy": "Copy code",
     "copied": "Copied",
     "button": { "label": "Visit the Etsy shop", "href": "{etsy}" }
