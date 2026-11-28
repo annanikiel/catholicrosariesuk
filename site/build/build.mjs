@@ -19,6 +19,19 @@ const basePath = (process.env.BASE_PATH || '').replace(/\/+$/, '');
 
 class ContentError extends Error {}
 
+// Adds ?v=<fingerprint> to our own CSS and JS files, so browsers fetch the new copy after every change
+// instead of mixing an old cached script with a new page.
+import { createHash } from 'node:crypto';
+import { readFileSync, existsSync } from 'node:fs';
+const versions = {};
+function v(file) {
+  if (!(file in versions)) {
+    const p = path.join(siteDir, 'static', file);
+    versions[file] = existsSync(p) ? createHash('sha256').update(readFileSync(p)).digest('hex').slice(0, 10) : '';
+  }
+  return versions[file] ? `${file}?v=${versions[file]}` : file;
+}
+
 async function readJson(name) {
   const file = path.join(siteDir, 'content', name);
   const text = await readFile(file, 'utf8');
@@ -61,10 +74,11 @@ function themeTags(theme) {
     var s = sessionStorage.getItem('cruk-theme');
     if (themes.indexOf(s) >= 0) t = s;
   } catch (e) {}
-  if (t !== 'original') document.write('<link rel="stylesheet" href="theme-' + t + '.css">');
+  var files = ${JSON.stringify(Object.fromEntries(THEMES.map((n) => [n, v(`theme-${n}.css`)])))};
+  if (t !== 'original') document.write('<link rel="stylesheet" href="' + files[t] + '">');
 })();
 </script>
-<noscript>${chosen === 'original' ? '' : `<link rel="stylesheet" href="theme-${chosen}.css">`}</noscript>`;
+<noscript>${chosen === 'original' ? '' : `<link rel="stylesheet" href="${v(`theme-${chosen}.css`)}">`}</noscript>`;
 }
 
 function layout(site, { title, description, body, main = '', noindex = false, pagePath = '', base = '' }) {
@@ -91,7 +105,7 @@ ${description ? `<meta property="og:description" content="${esc(description)}">\
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="${v('styles.css')}">
 ${themeTags(site.theme)}
 <script>
 // Shows one random version of blocks that have several (see "variants" in content/home.json),
@@ -141,8 +155,8 @@ ${body}
 </footer>
 
 <script type="application/json" id="cruk-text">${JSON.stringify(site.forms).replace(/</g, '\\u003c')}</script>
-<script src="config.js"></script>
-<script src="script.js"></script>
+<script src="config.js?v=${process.env.GITHUB_RUN_ID || Date.now()}"></script>
+<script src="${v('script.js')}"></script>
 </body>
 </html>
 `;
