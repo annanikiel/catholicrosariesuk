@@ -171,6 +171,7 @@ The wording of the two automatic emails is in [`backend/src/emails/`](backend/sr
 | --- | --- |
 | `confirmation.json` | Straight after someone signs up: "Please confirm your subscription", with the confirm button |
 | `welcome.json` | Once they've confirmed: the welcome letter, with an unsubscribe link at the bottom |
+| `already-subscribed.json` | If someone signs up again with an address that's already subscribed (at most once a day) |
 
 Each file has a `subject`, an optional `heading`, `paragraphs`, an optional `button` (`label` and `url`), `afterButton` paragraphs and a `signoff` (one line per entry). Inside the text you can use `*italic*`, `**bold**` and `[link text](https://...)`. In `confirmation.json`, `{confirmUrl}` stands for the person's own confirm link, so keep it in the button's `url`.
 
@@ -198,7 +199,15 @@ Workflow logs on a public repository are public, so the script never prints anyo
 2. The link opens `newsletter-confirm.html`, where the person presses **Confirm**, which calls `POST /subscribe/confirm`. A button press (instead of confirming as soon as the link opens) stops email security scanners from confirming on someone's behalf.
 3. Unsubscribing (`POST /unsubscribe`) deletes the address completely. It works from `unsubscribe.html` and from the email app's own one-click button (RFC 8058).
 
-**Spam protection:** each form has a hidden "honeypot" field and a minimum time-to-submit; bots that trip either get a fake success. The API is also rate-limited (5 requests a second, bursts of 10). If spam becomes a problem, [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) is the next step.
+**Spam protection:**
+
+- **Bots:** each form has a hidden "honeypot" field and a minimum time-to-submit. Bots that trip either get a fake success and nothing is sent.
+- **Per computer:** one IP address can make at most 5 sign-ups and 5 contact messages an hour (`backend/src/lib/ratelimit.mjs`). Over that, the form says "Lots of messages are coming in just now". The IP is stored only as a scrambled hash and deleted after the hour.
+- **Per address:** a confirmation email goes to the same address at most once every 10 minutes, and an "already subscribed" note at most once a day.
+- **Whole API:** at most 5 requests a second (bursts of 10) across everyone, which caps costs.
+- **Contact form:** it only ever emails you, so it can't be used to send email to other people.
+- **Double opt-in:** nobody is added without clicking the link sent to their own inbox, and the page never reveals whether an address is subscribed.
+- **Next step if spam ever gets through:** [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/), an invisible CAPTCHA.
 
 **Logs** are kept for 30 days. The subscribers table has point-in-time backups and is kept even if the stack is deleted.
 

@@ -44,6 +44,7 @@
         [
           "If you sign up but don’t confirm, your email address is deleted automatically after 7 days.",
           "If you unsubscribe, your email address is deleted from the mailing list straight away.",
+          "To protect the forms from abuse, a scrambled, one-way version of your internet (IP) address is kept for up to an hour, then deleted automatically. It can’t be turned back into your address.",
           "Contact form messages are kept in my email inbox for up to 2 years in case you get in touch again, then deleted."
         ]
       ]
