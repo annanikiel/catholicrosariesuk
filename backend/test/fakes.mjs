@@ -52,6 +52,6 @@ export function installFakes() {
 export const post = (body, extra = {}) => ({
   body: JSON.stringify(body),
   headers: { 'content-type': 'application/json' },
-  requestContext: { http: { sourceIp: '203.0.113.9' } },
+  requestContext: { domainName: 'api.example.com', http: { sourceIp: '203.0.113.9' } },
   ...extra,
 });

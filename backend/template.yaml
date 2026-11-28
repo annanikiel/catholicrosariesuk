@@ -154,12 +154,16 @@ Resources:
     Properties:
       CodeUri: src/
       Handler: confirm.handler
-      Description: Newsletter sign-up, step 2 (confirms the subscription)
+      Description: Newsletter sign-up, step 2 (confirms the subscription, sends the welcome letter)
       Policies:
         - Statement:
             - Effect: Allow
               Action: [dynamodb:GetItem, dynamodb:UpdateItem]
               Resource: !GetAtt SubscribersTable.Arn
+            - Effect: Allow
+              Action: ses:SendEmail
+              Resource:
+                - !Sub arn:${AWS::Partition}:ses:${SesRegion}:${AWS::AccountId}:identity/*
       Events:
         Post:
           Type: HttpApi

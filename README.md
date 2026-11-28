@@ -163,6 +163,19 @@ This works for the products in `make`, the medals, and your own photo in `missio
 
 The emails themselves (the "please confirm" email and contact form notifications) are in `backend/src/lib/emails.mjs`. Changing those needs a backend redeploy.
 
+## Sign-up emails
+
+The wording of the two automatic emails is in [`backend/src/emails/`](backend/src/emails/):
+
+| File | When it's sent |
+| --- | --- |
+| `confirmation.json` | Straight after someone signs up: "Please confirm your subscription", with the confirm button |
+| `welcome.json` | Once they've confirmed: the welcome letter, with an unsubscribe link at the bottom |
+
+Each file has a `subject`, an optional `heading`, `paragraphs`, an optional `button` (`label` and `url`), `afterButton` paragraphs and a `signoff` (one line per entry). Inside the text you can use `*italic*`, `**bold**` and `[link text](https://...)`. In `confirmation.json`, `{confirmUrl}` stands for the person's own confirm link, so keep it in the button's `url`.
+
+Edit them on GitHub like the website text. When the change reaches `main`, the **Deploy AWS backend** workflow runs by itself: it checks the files and puts them live within a few minutes. If a file has a JSON mistake, the tests fail and the emails stay as they were.
+
 ## Sending a newsletter
 
 1. On GitHub, open the `backend/newsletters` folder on `main` and use **Add file → Create new file** to make two files with the same name: e.g. `2026-12-advent.html` and `2026-12-advent.txt`. Copy `example.html` and `example.txt` to start from. Don't add an unsubscribe link: one is added to every email automatically, along with the headers that make Gmail and Outlook show their own Unsubscribe button.

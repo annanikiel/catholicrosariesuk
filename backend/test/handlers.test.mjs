@@ -73,12 +73,23 @@ test('subscribe -> confirm -> unsubscribe', async () => {
   assert.equal(item.status.S, 'confirmed');
   assert.equal(item.expiresAt, undefined);
 
-  // Link can only be used once.
+  // A welcome letter goes out, with a personal unsubscribe link and one-click headers.
+  assert.equal(sent.length, 2);
+  const welcome = sent[1];
+  assert.deepEqual(welcome.Destination.ToAddresses, ['joseph@example.com']);
+  assert.match(welcome.Content.Simple.Subject.Data, /Welcome/);
+  assert.match(welcome.Content.Simple.Body.Text.Data, /unsubscribe\.html\?e=/);
+  const headers = Object.fromEntries(welcome.Content.Simple.Headers.map((h) => [h.Name, h.Value]));
+  assert.match(headers['List-Unsubscribe'], /^<https:\/\/api\.example\.com\/unsubscribe\?e=.+&t=.+>$/);
+  assert.equal(headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
+
+  // Link can only be used once, and no second welcome is sent.
   assert.equal((await confirm(post({ e, t }))).statusCode, 404);
+  assert.equal(sent.length, 2);
 
   // Signing up again while confirmed sends nothing and keeps them confirmed.
   await subscribe(post({ email: 'joseph@example.com', elapsedMs: 5000 }));
-  assert.equal(sent.length, 1);
+  assert.equal(sent.length, 2);
   assert.equal(table.get('joseph@example.com').status.S, 'confirmed');
 
   // Unsubscribe with the wrong token is refused; with the right one (one-click, query string) it deletes.
@@ -139,4 +150,29 @@ test('malformed requests do not crash', async () => {
     const res2 = await fn({});
     assert.ok([400, 404].includes(res2.statusCode));
   }
+});
+
+test('confirm: still subscribed if the welcome letter fails to send', async () => {
+  await subscribe(post({ email: 'rose@example.com', elapsedMs: 5000 }));
+  const { e, t } = linkParams(sent[0].Content.Simple.Body.Text.Data);
+  const { setClients } = await import('../src/lib/clients.mjs');
+  setClients({ ses: { send: async () => { throw new Error('ses down'); } } });
+  const orig = console.error; console.error = () => {};
+  const res = await confirm(post({ e, t }));
+  console.error = orig;
+  assert.equal(res.statusCode, 200);
+  assert.equal(table.get('rose@example.com').status.S, 'confirmed');
+});
+
+test('email templates: no placeholders or formatting marks left over', async () => {
+  const { confirmationEmail, welcomeEmail } = await import('../src/lib/emails.mjs');
+  const c = confirmationEmail({ confirmUrl: 'https://catholicrosaries.uk/newsletter-confirm.html?e=x&t=y' });
+  const w = welcomeEmail({ siteUrl: 'https://catholicrosaries.uk', apiUrl: 'https://api.example.com', email: 'a@b.co', token: 'tok' });
+  for (const m of [c, w]) {
+    for (const part of [m.subject, m.text, m.html]) {
+      assert.doesNotMatch(part, /\{\w+\}/, 'unfilled placeholder');
+      assert.doesNotMatch(part, /\*\w/, 'leftover * formatting');
+    }
+  }
+  assert.match(c.html, /href="https:\/\/catholicrosaries\.uk\/newsletter-confirm\.html\?e=x&amp;t=y"/);
 });
