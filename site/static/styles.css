@@ -238,3 +238,11 @@ input:focus, textarea:focus { outline: 3px solid var(--rose); outline-offset: 1p
 .section h2 + .grid, .section h2 + .map-wrap { margin-top: 28px; }
 .map-credit { margin-top: 12px; font-size: 13px; color: #8A6A72; }
 .map-credit a { color: inherit; }
+
+/* Cookie banner (only shown when Google Analytics is set up in site.json) */
+.cookie-banner { position: fixed; z-index: 50; left: 16px; bottom: 16px; max-width: 420px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; box-shadow: 0 8px 30px rgba(42, 11, 20, 0.14); font-size: 15px; }
+.cookie-banner[hidden] { display: none; }
+.cookie-banner p { margin-bottom: 14px; }
+.cookie-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 480px) { .cookie-banner { left: 12px; right: 12px; bottom: 12px; max-width: none; } }
+.link-button { background: none; border: none; padding: 0; font: inherit; color: var(--rose-light); text-decoration: underline; cursor: pointer; }

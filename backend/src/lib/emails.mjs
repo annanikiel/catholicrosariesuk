@@ -3,6 +3,7 @@
 // The wording of the sign-up emails lives in src/emails/*.json, so it can be edited without touching code:
 //   confirmation.json  the "please confirm your subscription" email
 //   welcome.json       sent once someone has confirmed
+//   already-subscribed.json  sent if someone signs up again with an address that's already subscribed
 // Inside the text: *italic*, **bold**, [link text](https://...), and placeholders such as {confirmUrl}.
 import { readFileSync } from 'node:fs';
 import { SendEmailCommand } from '@aws-sdk/client-sesv2';
@@ -30,7 +31,7 @@ export async function sendEmail({ to, replyTo, subject, text, html, headers }) {
   return clients.ses.send(new SendEmailCommand(input));
 }
 
-export function contactEmail({ name, email, message, ip, when }) {
+export function contactEmail({ name, email, message, when }) {
   return {
     subject: `Website message from ${name}`,
     text: [
@@ -39,7 +40,6 @@ export function contactEmail({ name, email, message, ip, when }) {
       `Name:  ${name}`,
       `Email: ${email}`,
       `Sent:  ${when}`,
-      `IP:    ${ip}`,
       ``,
       `----------------------------------------`,
       message,
@@ -150,5 +150,10 @@ export function withUnsubscribe({ subject, innerHtml, text }, { siteUrl, apiUrl,
 
 export function welcomeEmail({ siteUrl, apiUrl, email, token }) {
   const r = renderTemplate(loadTemplate('welcome'), { siteUrl });
+  return withUnsubscribe(r, { siteUrl, apiUrl, email, token });
+}
+
+export function alreadySubscribedEmail({ siteUrl, apiUrl, email, token }) {
+  const r = renderTemplate(loadTemplate('already-subscribed'), { siteUrl });
   return withUnsubscribe(r, { siteUrl, apiUrl, email, token });
 }

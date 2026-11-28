@@ -19,7 +19,19 @@ export function installFakes() {
           return {};
         case 'UpdateItemCommand': {
           const item = table.get(key);
-          if (!item || item.confirmToken?.S !== i.ExpressionAttributeValues[':t'].S) throw conditionFailed();
+          const v = i.ExpressionAttributeValues;
+          if (i.UpdateExpression.startsWith('ADD hits')) { // rate limit counter
+            const hits = Number(item?.hits?.N || 0);
+            if (hits >= Number(v[':max'].N)) throw conditionFailed();
+            table.set(key, { email: { S: key }, hits: { N: String(hits + 1) }, expiresAt: v[':exp'] });
+            return {};
+          }
+          if (i.UpdateExpression.startsWith('SET noticeSentAt')) {
+            if (item?.status?.S !== 'confirmed') throw conditionFailed();
+            item.noticeSentAt = v[':now'];
+            return {};
+          }
+          if (!item || item.confirmToken?.S !== v[':t'].S) throw conditionFailed();
           item.status = { S: 'confirmed' };
           item.confirmedAt = i.ExpressionAttributeValues[':now'];
           delete item.confirmToken;

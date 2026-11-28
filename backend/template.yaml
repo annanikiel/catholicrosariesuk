@@ -115,6 +115,9 @@ Resources:
       Policies:
         - Statement:
             - Effect: Allow
+              Action: dynamodb:UpdateItem # per-visitor rate limit counter
+              Resource: !GetAtt SubscribersTable.Arn
+            - Effect: Allow
               Action: ses:SendEmail
               Resource:
                 - !Sub arn:${AWS::Partition}:ses:${SesRegion}:${AWS::AccountId}:identity/*
@@ -135,7 +138,7 @@ Resources:
       Policies:
         - Statement:
             - Effect: Allow
-              Action: [dynamodb:GetItem, dynamodb:PutItem]
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
               Resource: !GetAtt SubscribersTable.Arn
             - Effect: Allow
               Action: ses:SendEmail

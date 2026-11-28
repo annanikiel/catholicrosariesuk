@@ -87,9 +87,13 @@ test('subscribe -> confirm -> unsubscribe', async () => {
   assert.equal((await confirm(post({ e, t }))).statusCode, 404);
   assert.equal(sent.length, 2);
 
-  // Signing up again while confirmed sends nothing and keeps them confirmed.
+  // Signing up again while confirmed keeps them confirmed and sends an "already subscribed" note, once a day at most.
   await subscribe(post({ email: 'joseph@example.com', elapsedMs: 5000 }));
-  assert.equal(sent.length, 2);
+  assert.equal(sent.length, 3);
+  assert.match(sent[2].Content.Simple.Subject.Data, /already subscribed/);
+  assert.ok(sent[2].Content.Simple.Headers.some((h) => h.Name === 'List-Unsubscribe'));
+  await subscribe(post({ email: 'joseph@example.com', elapsedMs: 5000 }));
+  assert.equal(sent.length, 3);
   assert.equal(table.get('joseph@example.com').status.S, 'confirmed');
 
   // Unsubscribe with the wrong token is refused; with the right one (one-click, query string) it deletes.
@@ -109,7 +113,7 @@ test('unsubscribe: works from the unsubscribe page (JSON body)', async () => {
   const { e } = linkParams(sent[0].Content.Simple.Body.Text.Data);
   const res = await unsubscribe(post({ e, t: table.get('anne@example.com').unsubscribeToken.S }));
   assert.equal(res.statusCode, 200);
-  assert.equal(table.size, 0);
+  assert.equal([...table.keys()].filter((k) => !k.startsWith('rate#')).length, 0);
 });
 
 test('subscribe: does not re-send a confirmation within 10 minutes', async () => {
@@ -140,7 +144,7 @@ test('subscribe: invalid email and bots', async () => {
   assert.equal(body(await subscribe(post({ email: 'not-an-email', elapsedMs: 5000 }))).error, 'invalid-email');
   assert.equal((await subscribe(post({ email: 'bot@example.com', website: 'x', elapsedMs: 5000 }))).statusCode, 200);
   assert.equal(sent.length, 0);
-  assert.equal(table.size, 0);
+  assert.equal([...table.keys()].filter((k) => !k.startsWith('rate#')).length, 0);
 });
 
 test('malformed requests do not crash', async () => {
@@ -165,14 +169,34 @@ test('confirm: still subscribed if the welcome letter fails to send', async () =
 });
 
 test('email templates: no placeholders or formatting marks left over', async () => {
-  const { confirmationEmail, welcomeEmail } = await import('../src/lib/emails.mjs');
+  const { confirmationEmail, welcomeEmail, alreadySubscribedEmail } = await import('../src/lib/emails.mjs');
   const c = confirmationEmail({ confirmUrl: 'https://catholicrosaries.uk/newsletter-confirm.html?e=x&t=y' });
   const w = welcomeEmail({ siteUrl: 'https://catholicrosaries.uk', apiUrl: 'https://api.example.com', email: 'a@b.co', token: 'tok' });
-  for (const m of [c, w]) {
+  const a = alreadySubscribedEmail({ siteUrl: 'https://catholicrosaries.uk', apiUrl: 'https://api.example.com', email: 'a@b.co', token: 'tok' });
+  for (const m of [c, w, a]) {
     for (const part of [m.subject, m.text, m.html]) {
       assert.doesNotMatch(part, /\{\w+\}/, 'unfilled placeholder');
       assert.doesNotMatch(part, /\*\w/, 'leftover * formatting');
     }
   }
   assert.match(c.html, /href="https:\/\/catholicrosaries\.uk\/newsletter-confirm\.html\?e=x&amp;t=y"/);
+});
+
+test('rate limit: one computer can make 5 sign-ups and 5 contact messages an hour', async () => {
+  for (let i = 0; i < 5; i++) assert.equal((await subscribe(post({ email: `p${i}@example.com`, elapsedMs: 5000 }))).statusCode, 200);
+  const res = await subscribe(post({ email: 'p6@example.com', elapsedMs: 5000 }));
+  assert.equal(res.statusCode, 429);
+  assert.equal(body(res).error, 'too-many-requests');
+  assert.equal(sent.length, 5);
+  // A different computer is unaffected.
+  assert.equal((await subscribe(post({ email: 'p7@example.com', elapsedMs: 5000 }, { requestContext: { http: { sourceIp: '198.51.100.7' } } }))).statusCode, 200);
+  for (let i = 0; i < 5; i++) assert.equal((await contact(post({ name: 'A', email: 'a@b.co', message: 'hi', elapsedMs: 9000 }))).statusCode, 200);
+  assert.equal((await contact(post({ name: 'A', email: 'a@b.co', message: 'hi', elapsedMs: 9000 }))).statusCode, 429);
+  // IP addresses are never stored as they are.
+  assert.ok([...table.keys()].every((k) => !k.includes('203.0.113.9')));
+});
+
+test('contact: the owner\'s copy does not include the visitor\'s IP address', async () => {
+  await contact(post({ name: 'Mary', email: 'mary@example.com', message: 'Hello', elapsedMs: 8000 }));
+  assert.doesNotMatch(sent[0].Content.Simple.Body.Text.Data, /203\.0\.113\.9/);
 });
