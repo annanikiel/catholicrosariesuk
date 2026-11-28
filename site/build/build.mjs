@@ -195,6 +195,7 @@ async function build() {
   const notFound = await readJson('not-found.json');
   const thankYou = await readJson('thank-you.json');
   ctx.site = site;
+  ctx.asset = v; // photos get ?v=<fingerprint> too, so a replaced photo shows straight away
   ctx.reviews = await readJson('reviews.json');
   ctx.map = await buildMap(await readJson('orders-map.json'), home.map?.origin, home.map?.startView);
   for (const w of ctx.map.warnings) {
