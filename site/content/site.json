@@ -24,6 +24,15 @@
       { "label": "Privacy", "href": "privacy.html" }
     ]
   },
+  "analytics": {
+    "googleId": "",
+    "banner": {
+      "text": "May I use cookies to count visits with Google Analytics? It helps me see which rosaries and prayers people look at. Nothing is used for advertising. [Privacy notice](privacy.html)",
+      "accept": "Accept",
+      "reject": "No thanks"
+    },
+    "settingsLink": "Cookie settings"
+  },
   "forms": {
     "sending": "Sending…",
     "genericError": "Sorry, something went wrong and your form wasn’t sent. Please try again, or message me through Etsy.",

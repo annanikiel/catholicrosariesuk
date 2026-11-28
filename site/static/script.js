@@ -61,6 +61,7 @@ document.querySelectorAll('.js-api-form').forEach(function (form) {
       msg.textContent = form.dataset.success;
       form.replaceWith(msg);
       msg.focus();
+      if (window.gtag) window.gtag('event', form.id === 'newsletter-form' ? 'sign_up' : 'generate_lead');
     }).catch(function (err) {
       button.disabled = false;
       button.textContent = buttonText;
@@ -323,3 +324,60 @@ document.querySelectorAll('[data-map]').forEach(function (wrap) {
   apply();
   window.addEventListener('resize', apply);
 });
+
+// Cookie consent and Google Analytics. Google's script is only loaded after the visitor presses Accept;
+// until then (or after No thanks) nothing is sent to Google and no analytics cookies are set.
+(function () {
+  var banner = document.getElementById('cookie-banner');
+  if (!banner) return;
+  var id = banner.getAttribute('data-ga'), KEY = 'cruk-consent';
+  function getChoice() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function setChoice(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+  function loadAnalytics() {
+    if (window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', id, {
+      allow_google_signals: false,            // no cross-device or advertising features
+      allow_ad_personalization_signals: false,
+      cookie_expires: 60 * 60 * 24 * 395      // about 13 months, not Google's default of 2 years
+    });
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+    document.head.appendChild(s);
+  }
+
+  function removeAnalyticsCookies() {
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (!/^_ga/.test(name)) return;
+      var parts = location.hostname.split('.');
+      for (var i = 0; i < parts.length; i++) {
+        document.cookie = name + '=; Max-Age=0; path=/; domain=' + parts.slice(i).join('.');
+      }
+      document.cookie = name + '=; Max-Age=0; path=/';
+    });
+  }
+
+  var choice = getChoice();
+  if (choice === 'granted') loadAnalytics();
+  else if (choice !== 'denied') banner.hidden = false;
+
+  banner.querySelector('[data-consent="accept"]').addEventListener('click', function () {
+    setChoice('granted'); banner.hidden = true; loadAnalytics();
+  });
+  banner.querySelector('[data-consent="reject"]').addEventListener('click', function () {
+    var wasOn = !!window.gtag;
+    setChoice('denied'); banner.hidden = true; removeAnalyticsCookies();
+    if (wasOn) location.reload(); // stop the script that's already running
+  });
+  document.querySelectorAll('[data-cookie-settings]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      banner.hidden = false;
+      banner.querySelector('[data-consent="accept"]').focus();
+    });
+  });
+})();

@@ -177,6 +177,18 @@ Each file has a `subject`, an optional `heading`, `paragraphs`, an optional `but
 
 Edit them on GitHub like the website text. When the change reaches `main`, the **Deploy AWS backend** workflow runs by itself: it checks the files and puts them live within a few minutes. If a file has a JSON mistake, the tests fail and the emails stay as they were.
 
+## Google Analytics
+
+Analytics is off until you add your Measurement ID, and even then it only runs for visitors who agree:
+
+1. In [Google Analytics](https://analytics.google.com), go to **Admin → Data streams → Add stream → Web** and enter `https://catholicrosaries.uk`. Copy the **Measurement ID** (`G-XXXXXXXXXX`).
+2. In `site/content/site.json`, put it in `"analytics": { "googleId": "G-XXXXXXXXXX" }` and commit.
+3. Recommended in GA: **Admin → Data collection and modification → Data retention**: set event data to **14 months** (or less), and leave **Google signals** off.
+
+What visitors see: a small banner, *"May I use cookies to count visits with Google Analytics?"*, with **Accept** and **No thanks** buttons. The wording is in `site.json` under `analytics.banner`. Google's script only loads after **Accept**: before that, and after **No thanks**, nothing is sent to Google and no `_ga` cookies are set. **Cookie settings** in every page's footer reopens the banner, and choosing **No thanks** there deletes the cookies. Newsletter sign-ups (`sign_up`) and contact messages (`generate_lead`) are counted as events, so you can see them in GA.
+
+This follows the ICO's rules for analytics cookies (UK GDPR and PECR), and the privacy notice already describes it.
+
 ## Sending a newsletter
 
 1. On GitHub, open the `backend/newsletters` folder on `main` and use **Add file → Create new file** to make two files with the same name: e.g. `2026-12-advent.html` and `2026-12-advent.txt`. Copy `example.html` and `example.txt` to start from. Don't add an unsubscribe link: one is added to every email automatically, along with the headers that make Gmail and Outlook show their own Unsubscribe button.

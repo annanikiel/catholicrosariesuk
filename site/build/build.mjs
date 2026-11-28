@@ -81,10 +81,31 @@ function themeTags(theme) {
 <noscript>${chosen === 'original' ? '' : `<link rel="stylesheet" href="${v(`theme-${chosen}.css`)}">`}</noscript>`;
 }
 
+// Google Analytics: only when site.json has an "analytics.googleId", and only after the visitor accepts.
+function analyticsId(site) {
+  const id = (site.analytics?.googleId || '').trim();
+  if (!id) return '';
+  if (!/^G-[A-Z0-9]{4,}$/.test(id)) throw new ContentError(`site.json "analytics.googleId" should look like G-XXXXXXXXXX, but it's "${id}".`);
+  return id;
+}
+function cookieBanner(site, id) {
+  const b = site.analytics.banner || {};
+  return `<div class="cookie-banner" id="cookie-banner" data-ga="${esc(id)}" role="dialog" aria-label="Cookies" hidden>
+  <p>${md(b.text || 'May I use cookies to count visits with Google Analytics?')}</p>
+  <div class="cookie-buttons">
+    <button type="button" class="btn btn-dark btn-sm" data-consent="accept">${md(b.accept || 'Accept')}</button>
+    <button type="button" class="btn btn-blush btn-sm" data-consent="reject">${md(b.reject || 'No thanks')}</button>
+  </div>
+</div>`;
+}
+
 function layout(site, { title, description, body, main = '', noindex = false, pagePath = '', base = '' }) {
   const canonical = site.siteUrl.replace(/\/+$/, '') + '/' + pagePath;
   const nav = site.nav.map((n) => `<a href="${href(n.href)}">${md(n.label)}</a>`).join('\n      ');
-  const footerLinks = site.footer.links.map((l) => `<a href="${href(l.href)}">${md(l.label)}</a>`).join(' · ');
+  const ga = analyticsId(site);
+  const footerLinks = site.footer.links.map((l) => `<a href="${href(l.href)}">${md(l.label)}</a>`)
+    .concat(ga ? [`<button type="button" class="link-button" data-cookie-settings>${md(site.analytics.settingsLink || 'Cookie settings')}</button>`] : [])
+    .join(' · ');
   return `<!doctype html>
 <html lang="en-GB">
 <head>
@@ -154,6 +175,7 @@ ${body}
   </div>
 </footer>
 
+${ga ? cookieBanner(site, ga) : ''}
 <script type="application/json" id="cruk-text">${JSON.stringify(site.forms).replace(/</g, '\\u003c')}</script>
 <script src="config.js?v=${process.env.GITHUB_RUN_ID || Date.now()}"></script>
 <script src="${v('script.js')}"></script>

@@ -33,7 +33,8 @@
         [
           "**Amazon Web Services (AWS)** runs the forms and stores the mailing list in its London (UK) region, and sends emails from its Ireland (EU) region.",
           "**GitHub Pages** hosts this website and may log technical information such as your IP address for security.",
-          "**Google Fonts** supplies the website’s fonts, so your browser connects to Google when the page loads."
+          "**Google Fonts** supplies the website’s fonts, so your browser connects to Google when the page loads.",
+          "**Google Analytics** counts visits, but only if you accept cookies (see Cookies below)."
         ],
         "I never sell your information or share it for marketing."
       ]
@@ -59,7 +60,9 @@
     {
       "heading": "Cookies",
       "content": [
-        "This website doesn’t use cookies or tracking."
+        "If you press **Accept** on the cookie banner, this website uses **Google Analytics** to count visits and see which pages are read. It sets cookies (whose names start with _ga) that last about 13 months, and Google processes the information, possibly in the United States. It doesn’t collect your name or email address, and it isn’t used for advertising. The lawful basis is your **consent**.",
+        "If you press **No thanks**, or don’t choose, Google Analytics doesn’t load at all and no analytics cookies are set. You can change your mind at any time with **Cookie settings** at the bottom of every page.",
+        "Your browser remembers your choice so the website doesn’t ask again. Nothing else on this website uses cookies or tracking."
       ]
     }
   ]
