@@ -1,0 +1,13 @@
+{
+  "subject": "Please confirm your subscription to Catholic Rosaries UK",
+  "paragraphs": [
+    "Thank you for signing up to *Letters from the workbench*, the Catholic Rosaries UK newsletter.",
+    "Please confirm your subscription:"
+  ],
+  "button": { "label": "Confirm my subscription", "url": "{confirmUrl}" },
+  "afterButton": [
+    "Or copy this link into your browser: {confirmUrl}",
+    "The link lasts for 7 days. If you didn’t sign up, just ignore this email and you won’t hear from us again."
+  ],
+  "signoff": ["God bless,", "Catholic Rosaries UK"]
+}

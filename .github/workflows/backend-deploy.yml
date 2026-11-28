@@ -11,6 +11,11 @@ name: Deploy AWS backend
 #                             GitHub Pages address; set to https://catholicrosaries.uk once the domain is live.
 on:
   workflow_dispatch:
+  # Also deploys by itself when the backend changes on main, e.g. after editing the wording in
+  # backend/src/emails/*.json. Tests run first, so a broken change never goes live.
+  push:
+    branches: [main]
+    paths: ['backend/src/**', 'backend/template.yaml']
 
 permissions:
   id-token: write   # lets the workflow sign in to AWS without stored keys

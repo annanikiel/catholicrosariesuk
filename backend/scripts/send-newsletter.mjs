@@ -15,8 +15,7 @@ import { CloudFormationClient, DescribeStacksCommand } from '@aws-sdk/client-clo
 import { ScanCommand } from '@aws-sdk/client-dynamodb';
 import { SESv2Client } from '@aws-sdk/client-sesv2';
 import { clients, setClients } from '../src/lib/clients.mjs';
-import { sendEmail, layout, escapeHtml } from '../src/lib/emails.mjs';
-import { linkWithToken, encodeEmail } from '../src/lib/tokens.mjs';
+import { sendEmail, withUnsubscribe } from '../src/lib/emails.mjs';
 
 const { values: args } = parseArgs({
   options: {
@@ -62,22 +61,7 @@ async function confirmedSubscribers(table) {
 }
 
 function buildEmail({ subject, htmlBody, textBody, siteUrl, apiUrl, email, token }) {
-  const pageUrl = linkWithToken(siteUrl, 'unsubscribe.html', email, token);
-  const oneClick = `${apiUrl}/unsubscribe?e=${encodeEmail(email)}&t=${encodeURIComponent(token)}`;
-  const footerHtml = `
-<hr style="border:none;border-top:1px solid #F0E3DE;margin:32px 0 16px;">
-<p style="margin:0;font-size:13px;color:#5A3A44;">You're receiving this because you signed up at <a href="${escapeHtml(siteUrl)}" style="color:#A8324E;">CatholicRosaries.uk</a>.
-<a href="${escapeHtml(pageUrl)}" style="color:#A8324E;">Unsubscribe</a>.</p>`;
-  return {
-    to: email,
-    subject,
-    html: layout(htmlBody + footerHtml),
-    text: `${textBody.trim()}\n\n--\nYou're receiving this because you signed up at CatholicRosaries.uk.\nUnsubscribe: ${pageUrl}\n`,
-    headers: [
-      { Name: 'List-Unsubscribe', Value: `<${oneClick}>` },
-      { Name: 'List-Unsubscribe-Post', Value: 'List-Unsubscribe=One-Click' },
-    ],
-  };
+  return withUnsubscribe({ subject, innerHtml: htmlBody, text: textBody }, { siteUrl, apiUrl, email, token });
 }
 
 const out = await stackOutputs(args.stack);
