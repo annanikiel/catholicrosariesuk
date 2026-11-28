@@ -31,7 +31,7 @@
       "heading": "Who processes it for me",
       "content": [
         [
-          "**Amazon Web Services (AWS)** runs the forms, stores the mailing list and sends emails, in its London (UK) region.",
+          "**Amazon Web Services (AWS)** runs the forms and stores the mailing list in its London (UK) region, and sends emails from its Ireland (EU) region.",
           "**GitHub Pages** hosts this website and may log technical information such as your IP address for security.",
           "**Google Fonts** supplies the website’s fonts, so your browser connects to Google when the page loads."
         ],

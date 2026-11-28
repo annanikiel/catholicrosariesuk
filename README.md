@@ -74,6 +74,8 @@ Run the same workflow again any time the backend changes. If the very first run 
 
 ### 4. Set up Amazon SES (email sending)
 
+> **Already have SES set up in another region?** The backend can send through any region's SES account. It's set to **Ireland (eu-west-1)** by default, because that's where this site's domain is verified and has production access. To use a different one, add a repository variable `SES_REGION` (e.g. `eu-west-2`) and redeploy. The subscriber list and the forms stay in London either way. Do the steps below in the console for the region that sends.
+
 All of this is in the AWS console, under **Amazon SES** (still in eu-west-2).
 
 1. **Verify the domain.** At your domain registrar, add the three DKIM records as `CNAME` records. The workflow summary shows them as `name -> value`, and **SES → Identities → catholicrosaries.uk → Authentication** shows the same three. Within an hour or so the identity shows *Verified*. This only adds email records. It doesn't touch the website, so it's fine to do before the domain points at GitHub Pages.

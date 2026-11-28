@@ -13,7 +13,8 @@ import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { CloudFormationClient, DescribeStacksCommand } from '@aws-sdk/client-cloudformation';
 import { ScanCommand } from '@aws-sdk/client-dynamodb';
-import { clients } from '../src/lib/clients.mjs';
+import { SESv2Client } from '@aws-sdk/client-sesv2';
+import { clients, setClients } from '../src/lib/clients.mjs';
 import { sendEmail, layout, escapeHtml } from '../src/lib/emails.mjs';
 import { linkWithToken, encodeEmail } from '../src/lib/tokens.mjs';
 
@@ -81,6 +82,8 @@ function buildEmail({ subject, htmlBody, textBody, siteUrl, apiUrl, email, token
 
 const out = await stackOutputs(args.stack);
 process.env.FROM_ADDRESS = out.FromAddress;
+// Send through the same SES region as the website's forms (it can differ from the backend's region).
+if (out.SesRegion) setClients({ ses: new SESv2Client({ region: out.SesRegion }) });
 const common = {
   subject: args.subject,
   htmlBody: await readFile(args.html, 'utf8'),
