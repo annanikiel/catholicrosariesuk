@@ -26,7 +26,8 @@ h2 em, .hero h1 em { color: var(--rose-deep); }
 .btn-blush:hover { background: var(--surface); color: var(--ink); }
 
 /* Hero */
-.halo { background: #EFE9E1; }
+.halo { background: transparent; }
+.halo img { width: 78%; }
 
 /* Cards: no outlines, just white on linen */
 .card, .accordion { border: none; box-shadow: 0 1px 2px rgba(42, 11, 20, 0.04); }

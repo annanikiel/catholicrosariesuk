@@ -71,7 +71,7 @@
 
   "make": {
     "eyebrow": "What I make",
-    "heading": "*Rosaries* and keyrings.",
+    "heading": "*Rosaries* and keychains.",
     "items": [
       {
         "title": "Five-decade rosaries",
@@ -94,7 +94,7 @@
         "dot": "#E8788A",
         "text": "A few beads and a medal on a key ring, for your keys or the handle of a bag.",
         "photo": "images/keyring.webp",
-        "photoAlt": "Keyring with three blue-green stone beads and a Divine Mercy medal",
+        "photoAlt": "Keychain with three blue-green stone beads and a Divine Mercy medal",
         "placeholder": "Photo: rosary keychain"
       }
     ]
