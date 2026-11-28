@@ -9,7 +9,10 @@ try { TEXT = JSON.parse(document.getElementById('cruk-text').textContent); } cat
 // Shared helper: POST JSON to the backend API.
 function apiPost(path, data) {
   var base = (window.CRUK_CONFIG && window.CRUK_CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
-  if (!base) return Promise.reject(new Error('not-configured'));
+  if (!base) {
+    console.warn('Forms are not connected: apiBaseUrl is empty in config.js (set the API_BASE_URL repository variable).');
+    return Promise.reject(new Error('not-configured'));
+  }
   return fetch(base + path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
