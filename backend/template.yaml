@@ -51,7 +51,8 @@ Globals:
     Architectures: [arm64]
     MemorySize: 256
     Timeout: 10
-    CodeUri: src/
+    # (CodeUri is set on each function, not here: the AWS CLI's "cloudformation package" step
+    # doesn't read Globals and would otherwise upload the whole backend folder.)
     Environment:
       Variables:
         TABLE_NAME: !Ref SubscribersTable
@@ -108,6 +109,7 @@ Resources:
   ContactFunction:
     Type: AWS::Serverless::Function
     Properties:
+      CodeUri: src/
       Handler: contact.handler
       Description: Emails contact form messages to the owner
       Policies:
@@ -127,6 +129,7 @@ Resources:
   SubscribeFunction:
     Type: AWS::Serverless::Function
     Properties:
+      CodeUri: src/
       Handler: subscribe.handler
       Description: Newsletter sign-up, step 1 (stores pending subscriber, sends confirmation email)
       Policies:
@@ -149,6 +152,7 @@ Resources:
   ConfirmFunction:
     Type: AWS::Serverless::Function
     Properties:
+      CodeUri: src/
       Handler: confirm.handler
       Description: Newsletter sign-up, step 2 (confirms the subscription)
       Policies:
@@ -167,6 +171,7 @@ Resources:
   UnsubscribeFunction:
     Type: AWS::Serverless::Function
     Properties:
+      CodeUri: src/
       Handler: unsubscribe.handler
       Description: Removes a subscriber (unsubscribe page and one-click email header)
       Policies:
