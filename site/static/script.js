@@ -86,9 +86,20 @@ document.querySelectorAll('.js-api-form').forEach(function (form) {
   function go() {
     errorEl.hidden = true;
     button.disabled = true;
+    var finished = false;
+    // Safety net: if there's no answer within 12 seconds, offer the button instead of waiting forever.
+    var timer = setTimeout(function () {
+      if (finished) return;
+      button.disabled = false;
+      show(box);
+      errorEl.textContent = TEXT.linkError || 'Sorry, something went wrong. Please try again in a moment.';
+      errorEl.hidden = false;
+    }, 12000);
     apiPost(button.dataset.endpoint, { e: e, t: t }).then(function () {
+      finished = true; clearTimeout(timer);
       show(done); done.focus();
     }).catch(function (err) {
+      finished = true; clearTimeout(timer);
       button.disabled = false;
       if (err.status === 400 || err.status === 404) { show(bad); return; }
       // Couldn't reach the server: show the button so they can try again.
