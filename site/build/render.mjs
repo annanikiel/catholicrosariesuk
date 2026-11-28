@@ -255,6 +255,7 @@ export const sections = {
     </svg>
     <script type="application/json" class="map-data">${JSON.stringify({
       origin: m.origin ? { x: m.origin.x, y: m.origin.y, label: m.origin.label } : null,
+      start: m.start,
       places: m.places.map((p) => [p.x, p.y, `${p.city}, ${p.country}`]),
       more: s.clusterMore || '{names} and {count} more',
       zoomHint: s.clusterHint || 'Tap or click to zoom in.',

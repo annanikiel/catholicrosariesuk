@@ -195,7 +195,7 @@ async function build() {
   const notFound = await readJson('not-found.json');
   ctx.site = site;
   ctx.reviews = await readJson('reviews.json');
-  ctx.map = await buildMap(await readJson('orders-map.json'), home.map?.origin);
+  ctx.map = await buildMap(await readJson('orders-map.json'), home.map?.origin, home.map?.startView);
   for (const w of ctx.map.warnings) {
     console.warn(`! ${w}`);
     if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Map place skipped::${w}`);

@@ -110,6 +110,7 @@
   "map": {
     "eyebrow": "Around the world",
     "origin": { "city": "Manchester", "country": "United Kingdom", "label": "Manchester, where the rosaries are made" },
+    "startView": { "west": -25, "east": 28, "south": 43.8, "north": 63.3 },
     "heading": "Where the rosaries *have gone*",
     "intro": "Each line runs from Manchester, where the rosaries are made, to a town or city where one is now being prayed. Bigger dots hold several places: click one to zoom in, or drag to look around.",
     "summary": "So far: {cities} places in {countries} countries.",
@@ -118,7 +119,7 @@
     "clusterHint": "Click to zoom in.",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "reset": "Show the whole world",
+    "reset": "Back to the starting view",
     "credit": "Map: [Natural Earth](https://www.naturalearthdata.com). Places: [GeoNames](https://www.geonames.org) (CC BY 4.0)."
   },
 

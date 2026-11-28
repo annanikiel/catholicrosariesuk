@@ -127,7 +127,15 @@ document.querySelectorAll('[data-map]').forEach(function (wrap) {
   var gPins = svg.querySelector('.pins'), gRoutes = svg.querySelector('.routes'), gOrigin = svg.querySelector('.origin');
   var vb = svg.viewBox.baseVal;
   var W = vb.width, H = vb.height;
-  var view = { x: 0, y: 0, w: W, h: H };
+  // Starting view (home.json "startView"), widened to the map's shape; the whole world if none is set.
+  function startView() {
+    var b = data.start;
+    if (!b) return { x: 0, y: 0, w: W, h: H };
+    var w = Math.max(b.w, b.h * W / H), h = w * H / W;
+    return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w: w, h: h };
+  }
+  var view = startView();
+  var onScreen = false;
   var MAX_ZOOM = 12, drawnFor = null, groups = [], detail = 'none';
 
   function px() { return (svg.clientWidth || W) / view.w; } // screen pixels per map unit
@@ -193,7 +201,7 @@ document.querySelectorAll('[data-map]').forEach(function (wrap) {
     view.y = Math.min(H - view.h, Math.max(0, view.y));
     svg.setAttribute('viewBox', [view.x, view.y, view.w, view.h].join(' '));
     if (drawnFor !== view.w + ':' + svg.clientWidth) draw(); // regroup only when the zoom changes
-    if (detail === 'none' && view.w < W / 2.5) loadDetail();
+    if (detail === 'none' && onScreen && view.w < W / 2.5) loadDetail();
     wrap.classList.toggle('zoomed', view.w < W - 0.5);
     hideTip();
   }
@@ -235,7 +243,7 @@ document.querySelectorAll('[data-map]').forEach(function (wrap) {
       var z = btn.getAttribute('data-zoom');
       if (z === 'in') zoomAt(2);
       else if (z === 'out') zoomAt(0.5);
-      else { view = { x: 0, y: 0, w: W, h: H }; apply(); }
+      else { view = startView(); apply(); }
     });
   });
   svg.addEventListener('dblclick', function (e) { e.preventDefault(); zoomAt(2, e.clientX, e.clientY); });
@@ -322,6 +330,12 @@ document.querySelectorAll('[data-map]').forEach(function (wrap) {
   });
 
   apply();
+  // The detailed coastline is only fetched once the map is actually on screen.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries, obs) {
+      if (entries[0].isIntersecting) { onScreen = true; obs.disconnect(); apply(); }
+    }, { rootMargin: '200px' }).observe(wrap);
+  } else { onScreen = true; apply(); }
   window.addEventListener('resize', apply);
 });
 
