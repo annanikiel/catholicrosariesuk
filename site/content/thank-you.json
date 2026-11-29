@@ -1,6 +1,8 @@
 {
   "path": "thankyou",
-  "meta": { "title": "Thank you | Catholic Rosaries UK" },
+  "meta": {
+    "title": "Thank you | Catholic Rosaries UK"
+  },
   "eyebrow": "Thank you",
   "heading": "Thank you for your *order*",
   "paragraphs": [
@@ -8,17 +10,25 @@
     "Each one is made by hand and it means a great deal to me that one is now with you."
   ],
   "discount": {
-    "heading": "A small thank-you for next time",
+    "text": "As a small thank-you, use the code {code} for 10% off your next purchase above £20. Enter it at checkout on Etsy.",
     "code": "THANKYOU10",
-    "text": "It gives 10% off your next purchase above £20. Enter it at checkout on Etsy.",
-    "copy": "Copy code",
+    "copy": "Copy",
     "copied": "Copied",
-    "button": { "label": "Visit the Etsy shop", "href": "{etsy}" }
+    "link": {
+      "label": "Visit the Etsy shop",
+      "href": "{etsy}"
+    }
   },
   "review": {
     "text": "If you have a moment, a review on Etsy helps other people find these rosaries, and I read every one.",
-    "button": { "label": "Leave a review on Etsy", "href": "https://www.etsy.com/your/purchases" }
+    "link": {
+      "label": "Leave a review on Etsy",
+      "href": "https://www.etsy.com/your/purchases"
+    }
   },
   "showNewsletter": true,
-  "signoff": ["God bless,", "Anna"]
+  "signoff": [
+    "God bless,",
+    "Anna"
+  ]
 }
